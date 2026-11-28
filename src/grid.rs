@@ -105,6 +105,23 @@ impl<C: Cell> Grid<C> {
         }
         self.cells = new_cells;
     }
+
+    /// wkleja wzorzec lewym górnym rogiem na (x, y) albo zwraca błąd, gdy się nie mieści
+    pub fn paste(&mut self, pattern: &Grid<C>, x: usize, y: usize) -> Result<(), Error> {
+        // czy wzorzec mieści się w poziomie i w pionie
+        if x + pattern.width() > self.width || y + pattern.height() > self.height {
+            return Err(Error::PatternDoesNotFit {x, y, width: pattern.width(), height: pattern.height()});
+        }
+
+        // przepisz każdą komórkę wzorca z przesunięciem o (x, y)
+        for py in 0..pattern.height() {
+            for px in 0..pattern.width() {
+                self.set(x + px, y + py, pattern.get(px, py)?.clone())?;
+            }
+        }
+
+        Ok(())
+    }
 }
 
 impl<C: Cell> fmt::Display for Grid<C> {
