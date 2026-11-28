@@ -1,6 +1,6 @@
 use crate::cell::Cell;
-use crate::rule::Rule;
 use crate::grid::Grid;
+use crate::rule::Rule;
 
 /// symulacja: siatka, reguła i licznik pokoleń
 pub struct Simulation<C: Cell, R: Rule<C>> {
@@ -12,7 +12,11 @@ pub struct Simulation<C: Cell, R: Rule<C>> {
 impl<C: Cell, R: Rule<C>> Simulation<C, R> {
     /// nowa symulacja od pokolenia 0
     pub fn new(grid: Grid<C>, rule: R) -> Self {
-        Simulation { grid, rule, generation: 0 }
+        Simulation {
+            grid,
+            rule,
+            generation: 0,
+        }
     }
 
     /// wykonuje jeden krok symulacji

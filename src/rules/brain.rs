@@ -1,5 +1,5 @@
-use crate::neighbourhood::Neighbourhood;
 use crate::cell::Cell;
+use crate::neighbourhood::Neighbourhood;
 use crate::rule::Rule;
 
 /// stan komórki Brian's Brain
@@ -16,7 +16,7 @@ impl Cell for BrainCell {
         match self {
             BrainCell::Off => '.',
             BrainCell::On => '#',
-            BrainCell::Dying => 'o' ,
+            BrainCell::Dying => 'o',
         }
     }
 
@@ -41,7 +41,9 @@ impl Rule<BrainCell> for BriansBrain {
         // liczba włączonych sąsiadów
         let mut on_count = 0;
         for &n in neighbours {
-            if let BrainCell::On = n { on_count += 1; }
+            if let BrainCell::On = n {
+                on_count += 1;
+            }
         }
         match (cell, on_count) {
             (&BrainCell::Off, 2) => BrainCell::On,

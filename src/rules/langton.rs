@@ -1,11 +1,11 @@
-use crate::neighbourhood::Neighbourhood;
 use crate::cell::Cell;
+use crate::neighbourhood::Neighbourhood;
 use crate::rule::Rule;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
-pub enum Colour { 
-    White, 
-    Black 
+pub enum Colour {
+    White,
+    Black,
 }
 
 impl Colour {
@@ -18,11 +18,11 @@ impl Colour {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
-pub enum Direction { 
-    Up, 
-    Right, 
-    Down, 
-    Left 
+pub enum Direction {
+    Up,
+    Right,
+    Down,
+    Left,
 }
 
 impl Direction {
@@ -56,15 +56,17 @@ impl Direction {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
-pub enum LangtonCell { 
-    Empty(Colour), 
-    Ant(Colour, Direction) 
+pub enum LangtonCell {
+    Empty(Colour),
+    Ant(Colour, Direction),
 }
 
 // #[default] działa tylko na wariantach bez danych
-impl Default for LangtonCell { 
-    fn default() -> Self { LangtonCell::Empty(Colour::White)} 
-} 
+impl Default for LangtonCell {
+    fn default() -> Self {
+        LangtonCell::Empty(Colour::White)
+    }
+}
 
 impl Cell for LangtonCell {
     fn to_char(&self) -> char {
@@ -154,7 +156,8 @@ mod tests {
     // siatka 5x5 z jedną mrówką skierowaną w górę na białej komórce (x, 2)
     fn grid_with_ant(x: usize, mode: EdgeMode) -> Grid<LangtonCell> {
         let mut grid = Grid::new(5, 5, mode);
-        grid.set(x, 2, LangtonCell::Ant(Colour::White, Direction::Up)).unwrap();
+        grid.set(x, 2, LangtonCell::Ant(Colour::White, Direction::Up))
+            .unwrap();
         grid
     }
 
@@ -164,7 +167,10 @@ mod tests {
         let mut grid = grid_with_ant(2, EdgeMode::Dead);
         grid.step(&LangtonsAnt);
         assert_eq!(grid.get(2, 2).unwrap(), &LangtonCell::Empty(Colour::Black));
-        assert_eq!(grid.get(3, 2).unwrap(), &LangtonCell::Ant(Colour::White, Direction::Right));
+        assert_eq!(
+            grid.get(3, 2).unwrap(),
+            &LangtonCell::Ant(Colour::White, Direction::Right)
+        );
     }
 
     // w trybie Dead mrówka wychodząca poza siatkę znika
@@ -172,9 +178,8 @@ mod tests {
     fn ant_vanishes_at_dead_edge() {
         let mut grid = grid_with_ant(4, EdgeMode::Dead);
         grid.step(&LangtonsAnt);
-        let has_ant = (0..5).any(|y| {
-            (0..5).any(|x| matches!(grid.get(x, y).unwrap(), LangtonCell::Ant(..)))
-        });
+        let has_ant =
+            (0..5).any(|y| (0..5).any(|x| matches!(grid.get(x, y).unwrap(), LangtonCell::Ant(..))));
         assert!(!has_ant);
     }
 
@@ -184,6 +189,9 @@ mod tests {
         let mut grid = grid_with_ant(4, EdgeMode::Wrap);
         grid.step(&LangtonsAnt);
         assert_eq!(grid.get(4, 2).unwrap(), &LangtonCell::Empty(Colour::Black));
-        assert_eq!(grid.get(0, 2).unwrap(), &LangtonCell::Ant(Colour::White, Direction::Right));
+        assert_eq!(
+            grid.get(0, 2).unwrap(),
+            &LangtonCell::Ant(Colour::White, Direction::Right)
+        );
     }
 }

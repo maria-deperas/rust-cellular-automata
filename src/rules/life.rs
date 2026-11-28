@@ -1,5 +1,5 @@
-use crate::neighbourhood::Neighbourhood;
 use crate::cell::Cell;
+use crate::neighbourhood::Neighbourhood;
 use crate::rule::Rule;
 
 /// stan komórki gry w życie
@@ -38,7 +38,9 @@ impl Rule<LifeCell> for GameOfLife {
         // liczba żywych sąsiadów
         let mut alive_count = 0;
         for &n in neighbours {
-            if let LifeCell::Alive = n { alive_count += 1; }
+            if let LifeCell::Alive = n {
+                alive_count += 1;
+            }
         }
         match (cell, alive_count) {
             (&LifeCell::Dead, 3) => LifeCell::Alive,
@@ -51,7 +53,7 @@ impl Rule<LifeCell> for GameOfLife {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::grid::{Grid, EdgeMode};
+    use crate::grid::{EdgeMode, Grid};
 
     #[test]
     fn blinker_oscillates() {

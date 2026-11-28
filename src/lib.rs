@@ -2,6 +2,7 @@ pub mod cell;
 pub mod error;
 pub mod grid;
 pub mod neighbourhood;
+pub mod pattern;
 pub mod rule;
-pub mod simulation;
 pub mod rules;
+pub mod simulation;

@@ -110,7 +110,12 @@ impl<C: Cell> Grid<C> {
     pub fn paste(&mut self, pattern: &Grid<C>, x: usize, y: usize) -> Result<(), Error> {
         // czy wzorzec mieści się w poziomie i w pionie
         if x + pattern.width() > self.width || y + pattern.height() > self.height {
-            return Err(Error::PatternDoesNotFit {x, y, width: pattern.width(), height: pattern.height()});
+            return Err(Error::PatternDoesNotFit {
+                x,
+                y,
+                width: pattern.width(),
+                height: pattern.height(),
+            });
         }
 
         // przepisz każdą komórkę wzorca z przesunięciem o (x, y)
