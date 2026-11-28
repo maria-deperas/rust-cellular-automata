@@ -3,7 +3,7 @@ pub enum Error {
     #[error("Współrzędne ({x}, {y}) są poza siatką")]
     OutOfBounds { x: usize, y: usize },
 
-    #[error("Nieznany symbol '{c}' w linii {line}, kolumnie {column}")]
+    #[error("Nieznany symbol '{symbol}' w linii {line}, kolumnie {column}")]
     UnknownSymbol {symbol: char, line: usize, column: usize},
 
     #[error("Linia {line} ma {found} znaków, oczekiwano {expected}")]
