@@ -31,7 +31,7 @@ pub struct Args {
 
     /// opóźnienie między klatkami w ms
     #[arg(long, default_value_t = 200)]
-    pub delay: u64
+    pub delay: u64,
 }
 
 /// dostępne reguły

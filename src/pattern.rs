@@ -1,6 +1,8 @@
 use crate::cell::Cell;
 use crate::error::Error;
 use crate::grid::{EdgeMode, Grid};
+use std::fs;
+use std::path::Path;
 
 /// tworzy siatkę z tekstu: linia to wiersz, znak to komórka
 pub fn parse<C: Cell>(text: &str) -> Result<Grid<C>, Error> {
@@ -42,4 +44,11 @@ fn parse_row<C: Cell>(grid: &mut Grid<C>, y: usize, line: &str, width: usize) ->
         grid.set(x, y, cell)?;
     }
     Ok(())
+}
+
+/// wczytuje wzorzec z pliku
+pub fn load<C: Cell>(path: &Path) -> Result<Grid<C>, Error> {
+    // błąd odczytu -> Error::IoError
+    let text: String = fs::read_to_string(path)?;
+    parse(&text)
 }

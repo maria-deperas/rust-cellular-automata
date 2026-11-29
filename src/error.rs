@@ -27,4 +27,8 @@ pub enum Error {
         width: usize,
         height: usize,
     },
+
+    /// błąd odczytu pliku ze wzorcem
+    #[error("Błąd odczytu pliku: {0}")]
+    IoError(#[from] std::io::Error),
 }

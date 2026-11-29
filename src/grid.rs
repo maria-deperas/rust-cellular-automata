@@ -1,7 +1,10 @@
+use rand::RngExt;
+
 use crate::cell::Cell;
 use crate::error::Error;
 use crate::neighbourhood::Neighbourhood;
 use crate::rule::Rule;
+use rand::Rng;
 use std::fmt;
 
 /// siatka komórek o rozmiarze ustalanym w czasie działania
@@ -126,6 +129,40 @@ impl<C: Cell> Grid<C> {
         }
 
         Ok(())
+    }
+
+    /// losowa siatka: każda komórka to alive z prawdopodobieństwem density
+    pub fn random(
+        width: usize,
+        height: usize,
+        edge_mode: EdgeMode,
+        alive: &C,
+        density: f64,
+    ) -> Self {
+        let mut rng = rand::rng();
+        let mut grid = Self::new(width, height, edge_mode);
+        for cell in grid.cells.iter_mut() {
+            // random_bool panikuje, gdy density jest spoza 0.0 - 1.0 -> clamp
+            if rng.random_bool(density.clamp(0.0, 1.0)) {
+                *cell = alive.clone();
+            }
+        }
+        grid
+    }
+
+    /// wkleja wzorzec na środek siatki
+    pub fn paste_centered(&mut self, pattern: &Grid<C>) -> Result<(), Error> {
+        if pattern.width > self.width || pattern.height > self.height {
+            return Err(Error::PatternDoesNotFit {
+                x: 0,
+                y: 0,
+                width: pattern.width,
+                height: pattern.height,
+            });
+        }
+        let x = (self.width - pattern.width) / 2;
+        let y = (self.height - pattern.height) / 2;
+        self.paste(pattern, x, y)
     }
 }
 
