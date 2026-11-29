@@ -4,7 +4,6 @@ use crate::cell::Cell;
 use crate::error::Error;
 use crate::neighbourhood::Neighbourhood;
 use crate::rule::Rule;
-use rand::Rng;
 use std::fmt;
 
 /// siatka komórek o rozmiarze ustalanym w czasie działania
