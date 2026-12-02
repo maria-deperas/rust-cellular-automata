@@ -25,3 +25,34 @@ impl Neighbourhood {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Moore ma 8 sąsiadów i nie zawiera (0, 0)
+    #[test]
+    fn moore_has_eight_neighbours() {
+        let positions = Neighbourhood::Moore.relative_positions();
+        assert_eq!(
+            positions,
+            vec![
+                (-1, -1),
+                (0, -1),
+                (1, -1),
+                (-1, 0),
+                (1, 0),
+                (-1, 1),
+                (0, 1),
+                (1, 1),
+            ]
+        );
+    }
+
+    /// von Neumann ma 4 sąsiadów: góra, lewo, prawo, dół, kolejność ma znaczenie
+    #[test]
+    fn von_neumann_has_four_neighbours() {
+        let positions = Neighbourhood::VonNeumann.relative_positions();
+        assert_eq!(positions, vec![(0, -1), (-1, 0), (1, 0), (0, 1)]);
+    }
+}

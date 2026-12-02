@@ -32,3 +32,30 @@ pub enum Error {
     #[error("Błąd odczytu pliku: {0}")]
     IoError(#[from] std::io::Error),
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// komunikat błędu zawiera dane z wariantu
+    #[test]
+    fn error_message_contains_details() {
+        let error = Error::UnknownSymbol {
+            symbol: 'x',
+            line: 2,
+            column: 5,
+        };
+        assert_eq!(
+            error.to_string(),
+            "Nieznany symbol 'x' w linii 2, kolumnie 5"
+        );
+    }
+
+    /// std::io::Error zamienia się w Error::IoError przez #[from]
+    #[test]
+    fn io_error_converts() {
+        let io = std::io::Error::new(std::io::ErrorKind::NotFound, "brak");
+        let error: Error = io.into();
+        assert!(matches!(error, Error::IoError(_))); // Error nie ma PartialEq -> matches!
+    }
+}

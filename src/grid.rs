@@ -178,3 +178,108 @@ impl<C: Cell> fmt::Display for Grid<C> {
         Ok(())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::rules::life::LifeCell;
+
+    /// nowa siatka ma podane wymiary i same komórki domyślne
+    #[test]
+    fn new_grid_is_filled_with_default() {
+        let grid: Grid<LifeCell> = Grid::new(3, 2, EdgeMode::Dead);
+        assert_eq!(grid.width(), 3);
+        assert_eq!(grid.height(), 2);
+        assert_eq!(grid.get(2, 1).unwrap(), &LifeCell::Dead);
+    }
+
+    /// set zapisuje komórkę, get ją odczytuje
+    #[test]
+    fn set_then_get() {
+        let mut grid: Grid<LifeCell> = Grid::new(3, 3, EdgeMode::Dead);
+        grid.set(1, 2, LifeCell::Alive).unwrap();
+        assert_eq!(grid.get(1, 2).unwrap(), &LifeCell::Alive);
+    }
+
+    /// get i set poza siatką -> OutOfBounds
+    #[test]
+    fn get_and_set_out_of_bounds() {
+        let mut grid: Grid<LifeCell> = Grid::new(3, 3, EdgeMode::Dead);
+        assert!(matches!(
+            grid.get(3, 0),
+            Err(Error::OutOfBounds { x: 3, y: 0 })
+        ));
+        assert!(matches!(
+            grid.set(0, 5, LifeCell::Alive),
+            Err(Error::OutOfBounds { x: 0, y: 5 })
+        ));
+    }
+
+    /// tryb Dead -> sąsiad spoza siatki to komórka domyślna
+    #[test]
+    fn neighbour_outside_is_default_in_dead_mode() {
+        let mut grid: Grid<LifeCell> = Grid::new(3, 3, EdgeMode::Dead);
+        grid.set(2, 0, LifeCell::Alive).unwrap();
+        // sąsiad z lewej komórki (0, 0) jest poza siatką -> martwy
+        assert_eq!(grid.neighbour(0, 0, -1, 0), LifeCell::Dead);
+    }
+
+    /// tryb Wrap: sąsiad spoza siatki to komórka z drugiej strony
+    #[test]
+    fn neighbour_wraps_in_wrap_mode() {
+        let mut grid: Grid<LifeCell> = Grid::new(3, 3, EdgeMode::Wrap);
+        grid.set(2, 0, LifeCell::Alive).unwrap();
+        grid.set(0, 2, LifeCell::Alive).unwrap();
+        assert_eq!(grid.neighbour(0, 0, -1, 0), LifeCell::Alive);
+        assert_eq!(grid.neighbour(0, 0, 0, -1), LifeCell::Alive);
+    }
+
+    /// Display wypisuje jedną linię znaków na wiersz
+    #[test]
+    fn display_prints_one_line_per_row() {
+        let mut grid: Grid<LifeCell> = Grid::new(3, 2, EdgeMode::Dead);
+        grid.set(1, 0, LifeCell::Alive).unwrap();
+        assert_eq!(grid.to_string(), ".#.\n...\n");
+    }
+
+    /// paste przepisuje wzorzec w podane miejsce
+    #[test]
+    fn paste_copies_pattern() {
+        let mut grid: Grid<LifeCell> = Grid::new(4, 4, EdgeMode::Dead);
+        let mut pattern: Grid<LifeCell> = Grid::new(2, 1, EdgeMode::Dead);
+        pattern.set(0, 0, LifeCell::Alive).unwrap();
+        pattern.set(1, 0, LifeCell::Alive).unwrap();
+        grid.paste(&pattern, 1, 2).unwrap();
+        assert_eq!(grid.get(1, 2).unwrap(), &LifeCell::Alive);
+        assert_eq!(grid.get(2, 2).unwrap(), &LifeCell::Alive);
+        assert_eq!(grid.get(0, 2).unwrap(), &LifeCell::Dead);
+    }
+
+    /// wzorzec wystający poza siatkę -> PatternDoesNotFit
+    #[test]
+    fn paste_pattern_does_not_fit() {
+        let mut grid: Grid<LifeCell> = Grid::new(3, 3, EdgeMode::Dead);
+        let pattern: Grid<LifeCell> = Grid::new(2, 2, EdgeMode::Dead);
+        assert!(matches!(
+            grid.paste(&pattern, 2, 0),
+            Err(Error::PatternDoesNotFit { x: 2, y: 0, .. })
+        ));
+    }
+
+    /// paste_centered kładzie wzorzec na środku
+    #[test]
+    fn paste_centered_puts_pattern_in_the_middle() {
+        let mut grid: Grid<LifeCell> = Grid::new(5, 5, EdgeMode::Dead);
+        let mut pattern: Grid<LifeCell> = Grid::new(1, 1, EdgeMode::Dead);
+        pattern.set(0, 0, LifeCell::Alive).unwrap();
+        grid.paste_centered(&pattern).unwrap();
+        assert_eq!(grid.get(2, 2).unwrap(), &LifeCell::Alive);
+    }
+
+    /// random z gęstością 1.0 daje same żywe komórki
+    #[test]
+    fn random_with_full_density_is_all_alive() {
+        let grid: Grid<LifeCell> = Grid::random(3, 3, EdgeMode::Dead, &LifeCell::Alive, 1.0);
+        assert!(!grid.to_string().contains('.'));
+    }
+}

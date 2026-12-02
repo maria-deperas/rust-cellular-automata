@@ -35,3 +35,31 @@ impl<C: Cell, R: Rule<C>> Simulation<C, R> {
         self.generation
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::grid::EdgeMode;
+    use crate::rules::life::{GameOfLife, LifeCell};
+
+    /// nowa symulacja zaczyna od pokolenia 0
+    #[test]
+    fn starts_at_generation_zero() {
+        let grid: Grid<LifeCell> = Grid::new(3, 3, EdgeMode::Dead);
+        let sim = Simulation::new(grid, GameOfLife);
+        assert_eq!(sim.generation(), 0);
+    }
+
+    /// step zwiększa licznik pokoleń i zmienia siatkę
+    #[test]
+    fn step_counts_generations_and_updates_grid() {
+        let mut grid: Grid<LifeCell> = Grid::new(3, 3, EdgeMode::Dead);
+        grid.set(1, 1, LifeCell::Alive).unwrap();
+        let mut sim = Simulation::new(grid, GameOfLife);
+        sim.step();
+        sim.step();
+        assert_eq!(sim.generation(), 2);
+        // samotna komórka umiera w pierwszym kroku
+        assert_eq!(sim.grid().get(1, 1).unwrap(), &LifeCell::Dead);
+    }
+}

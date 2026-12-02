@@ -1,8 +1,7 @@
 mod cli;
 
 use clap::Parser;
-use std::process::ExitCode;
-use cli::{Args, RuleKind}; 
+use cli::{Args, RuleKind};
 use pd1::cell::Cell;
 use pd1::error::Error;
 use pd1::grid::Grid;
@@ -12,9 +11,10 @@ use pd1::rules::brain::{BrainCell, BriansBrain};
 use pd1::rules::langton::{Colour, Direction, LangtonCell, LangtonsAnt};
 use pd1::rules::life::{GameOfLife, LifeCell};
 use pd1::simulation::Simulation;
+use std::path::Path;
+use std::process::ExitCode;
 use std::thread;
 use std::time::Duration;
-use std::path::Path;
 
 /// odsetek żywych komórek w losowej siatce
 const DENSITY: f64 = 0.3;
@@ -23,11 +23,11 @@ const DENSITY: f64 = 0.3;
 fn main() -> ExitCode {
     let args = Args::parse();
     match run_app(&args) {
-        Ok(()) =>  ExitCode::SUCCESS,
+        Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
             eprintln!("Błąd: {e}");
             ExitCode::FAILURE
-        },
+        }
     }
 }
 
@@ -62,7 +62,13 @@ fn from_file<C: Cell>(args: &Args, path: &Path) -> Result<Grid<C>, Error> {
 fn start_grid<C: Cell>(args: &Args, alive: &C) -> Result<Grid<C>, Error> {
     match &args.pattern {
         Some(path) => from_file(args, path),
-        None => Ok(Grid::random(args.width, args.height, args.edge.into(), alive, DENSITY)),
+        None => Ok(Grid::random(
+            args.width,
+            args.height,
+            args.edge.into(),
+            alive,
+            DENSITY,
+        )),
     }
 }
 
@@ -72,7 +78,11 @@ fn ant_grid(args: &Args) -> Result<Grid<LangtonCell>, Error> {
         Some(path) => from_file(args, path),
         None => {
             let mut grid = Grid::new(args.width, args.height, args.edge.into());
-            grid.set(args.width / 2, args.height / 2, LangtonCell::Ant(Colour::White, Direction::Up))?;
+            grid.set(
+                args.width / 2,
+                args.height / 2,
+                LangtonCell::Ant(Colour::White, Direction::Up),
+            )?;
             Ok(grid)
         }
     }
