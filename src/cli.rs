@@ -1,13 +1,16 @@
 use clap::{Parser, ValueEnum};
+use pd1::error::Error;
 use pd1::grid::EdgeMode;
+use pd1::rules::lifelike::LifeLike;
 use std::path::PathBuf;
 
 /// symulator automatów komórkowych
 #[derive(Parser)]
 pub struct Args {
-    /// reguła automatu
-    #[arg(short, long, value_enum, default_value_t = RuleKind::GameOfLife)]
-    pub rule: RuleKind,
+    /// reguła automatu: life, brain, ant lub napis B/S
+    // value_parser -> clap zamienia tekst na RuleChoice funkcją parse_rule
+    #[arg(short, long, value_parser = parse_rule, default_value = "life")]
+    pub rule: RuleChoice,
 
     /// plik ze wzorcem (bez niego losowa siatka)
     #[arg(short, long)]
@@ -34,17 +37,29 @@ pub struct Args {
     pub delay: u64,
 }
 
-/// dostępne reguły
-#[derive(Clone, Copy, ValueEnum)]
-pub enum RuleKind {
-    #[value(name = "life")]
+/// reguła wybrana w linii poleceń
+/// ValueEnum już nie wystarczy, bo LifeLike niesie dane
+#[derive(Clone, Copy)]
+pub enum RuleChoice {
     GameOfLife,
-    #[value(name = "brain")]
     BriansBrain,
-    #[value(name = "ant")]
     LangtonsAnt,
+    /// reguła z napisu B/S
+    LifeLike(LifeLike),
 }
 
+/// tekst z --rule -> RuleChoice
+fn parse_rule(text: &str) -> Result<RuleChoice, Error> {
+    match text {
+        "life" => Ok(RuleChoice::GameOfLife),
+        "brain" => Ok(RuleChoice::BriansBrain),
+        "ant" => Ok(RuleChoice::LangtonsAnt),
+        _ => match LifeLike::parse(text) {
+            Ok(rule) => Ok(RuleChoice::LifeLike(rule)), // pakujemy regułę w wariant RuleChoice::LifeLike
+            Err(e) => Err(e),
+        },
+    }
+}
 /// tryb krawędzi z linii poleceń
 #[derive(Clone, Copy, ValueEnum)]
 pub enum EdgeKind {
@@ -70,7 +85,7 @@ mod tests {
     #[test]
     fn default_args() {
         let args = Args::try_parse_from(["pd1"]).unwrap();
-        assert!(matches!(args.rule, RuleKind::GameOfLife));
+        assert!(matches!(args.rule, RuleChoice::GameOfLife));
         assert!(matches!(args.edge, EdgeKind::Dead));
         assert_eq!(args.width, 40);
         assert_eq!(args.height, 20);
@@ -82,7 +97,7 @@ mod tests {
     fn parses_given_args() {
         let args =
             Args::try_parse_from(["pd1", "--rule", "ant", "--edge", "wrap", "-H", "7"]).unwrap();
-        assert!(matches!(args.rule, RuleKind::LangtonsAnt));
+        assert!(matches!(args.rule, RuleChoice::LangtonsAnt));
         assert_eq!(EdgeMode::from(args.edge), EdgeMode::Wrap);
         assert_eq!(args.height, 7);
     }
@@ -91,5 +106,23 @@ mod tests {
     #[test]
     fn unknown_rule_is_error() {
         assert!(Args::try_parse_from(["pd1", "--rule", "xyz"]).is_err());
+    }
+
+    /// stałe nazwy dają odpowiednie warianty
+    #[test]
+    fn parses_named_rules() {
+        assert!(matches!(parse_rule("life"), Ok(RuleChoice::GameOfLife)));
+        assert!(matches!(parse_rule("brain"), Ok(RuleChoice::BriansBrain)));
+        assert!(matches!(parse_rule("ant"), Ok(RuleChoice::LangtonsAnt)));
+    }
+
+    /// napis B/S daje wariant LifeLike, a zły napis - błąd z biblioteki
+    #[test]
+    fn parses_bs_strings() {
+        assert!(matches!(parse_rule("B36/S23"), Ok(RuleChoice::LifeLike(_))));
+        assert!(matches!(
+            parse_rule("B9/S23"),
+            Err(Error::InvalidRule { .. })
+        ));
     }
 }

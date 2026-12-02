@@ -1,7 +1,7 @@
 mod cli;
 
 use clap::Parser;
-use cli::{Args, RuleKind};
+use cli::{Args, RuleChoice};
 use pd1::cell::Cell;
 use pd1::error::Error;
 use pd1::grid::Grid;
@@ -34,17 +34,22 @@ fn main() -> ExitCode {
 /// wybiera automat i uruchamia symulację
 fn run_app(args: &Args) -> Result<(), Error> {
     match args.rule {
-        RuleKind::GameOfLife => {
+        RuleChoice::GameOfLife => {
             let grid = start_grid(args, &LifeCell::Alive)?;
             run(Simulation::new(grid, GameOfLife), args);
         }
-        RuleKind::BriansBrain => {
+        RuleChoice::BriansBrain => {
             let grid = start_grid(args, &BrainCell::On)?;
             run(Simulation::new(grid, BriansBrain), args);
         }
-        RuleKind::LangtonsAnt => {
+        RuleChoice::LangtonsAnt => {
             let grid = ant_grid(args)?;
             run(Simulation::new(grid, LangtonsAnt), args);
+        }
+        // reguła B/S -> komórki jak w life
+        RuleChoice::LifeLike(rule) => {
+            let grid = start_grid(args, &LifeCell::Alive)?;
+            run(Simulation::new(grid, rule), args);
         }
     }
     Ok(())

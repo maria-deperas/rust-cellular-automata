@@ -28,6 +28,10 @@ pub enum Error {
         height: usize,
     },
 
+    /// niepoprawny napis reguły w notacji B/S, np. "B9/S23" albo "B3S23"
+    #[error("Niepoprawna reguła '{rule}': {reason}")]
+    InvalidRule { rule: String, reason: String },
+
     /// błąd odczytu pliku ze wzorcem
     #[error("Błąd odczytu pliku: {0}")]
     IoError(#[from] std::io::Error),
