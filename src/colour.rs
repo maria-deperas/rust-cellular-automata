@@ -37,7 +37,8 @@ impl<C: Cell> fmt::Display for Coloured<'_, C> {
     /// wypisuje siatkę wiersz po wierszu, każdą komórkę w jej kolorze
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         // self.0 to opakowana siatka
-        for row in self.0.rows() { // inny moduł -> nie widać prywatnego pola cells
+        for row in self.0.rows() {
+            // inny moduł -> nie widać prywatnego pola cells
             for cell in row {
                 write_cell(f, cell)?;
             }

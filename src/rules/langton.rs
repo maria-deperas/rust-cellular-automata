@@ -1,7 +1,7 @@
 use crate::cell::Cell;
+use crate::colour::TermColour;
 use crate::neighbourhood::Neighbourhood;
 use crate::rule::Rule;
-use crate::colour::TermColour;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Colour {

@@ -1,7 +1,7 @@
 use crate::cell::Cell;
+use crate::colour::TermColour;
 use crate::neighbourhood::Neighbourhood;
 use crate::rule::Rule;
-use crate::colour::TermColour;
 
 /// stan komórki Brian's Brain
 #[derive(Debug, Clone, Copy, PartialEq, Default)]

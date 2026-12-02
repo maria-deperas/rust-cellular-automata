@@ -89,5 +89,34 @@ implementacją zwracającą `None`, a każdy typ komórki nadpisuje ją u siebie
 
     cargo run -- --rule brain --colour
 
+## Dodatek `analysis`: wykrywanie cykli i statystyki
+
+W każdym pokoleniu aplikacja przekazuje siatkę do `Analysis` (`src/analysis.rs`).
+
+**Wykrywanie cykli:** automat jest deterministyczny, więc jeśli siatka wygląda tak samo
+jak w którymś wcześniejszym pokoleniu, od tego momentu wszystko się powtarza.
+Każdy stan siatki (jako tekst z `Display`) trafia do wektora historii, a nowy stan
+porównywany jest z poprzednimi. Wynik to enum `Cycle`:
+- `StillLife { since }`: układ stały (okres 1), także wymarcie,
+- `Oscillator { period, since }`: oscylator o okresie `period`.
+
+Po wykryciu pod siatką wypisywane jest np. `wykryto: oscylator o okresie 3 (od pokolenia 0)`,
+a jeśli do końca symulacji nic się nie powtórzy: `nie wykryto cyklu`.
+
+**Statystyki:** z opcją `--csv <plik>` po symulacji zapisywany jest plik CSV
+z liczbą żywych komórek (stan inny niż domyślny) w każdym pokoleniu:
+
+    generation,live_cells
+    0,48
+    1,56
+
+Błąd zapisu kończy program komunikatem i kodem wyjścia 1 (`Error::IoError`).
+
+Przykłady:
+
+    cargo run -- -p patterns/pulsar.txt -w 20 -H 20 --steps 10 --csv pulsar.csv
+
+- `pulsar.txt`: oscylator o okresie 3
+
 ## Ulubiony moduł
 

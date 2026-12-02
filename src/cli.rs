@@ -39,6 +39,10 @@ pub struct Args {
     /// wyświetla stany komórek w kolorach
     #[arg(long)]
     pub colour: bool,
+
+    /// plik CSV na liczbę żywych komórek w każdym pokoleniu
+    #[arg(long)]
+    pub csv: Option<PathBuf>,
 }
 
 /// reguła wybrana w linii poleceń
