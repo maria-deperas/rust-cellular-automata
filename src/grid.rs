@@ -42,6 +42,12 @@ impl<C: Cell> Grid<C> {
         self.height
     }
 
+    /// kolejne wiersze siatki od góry, każdy jako slice komórek
+    pub fn rows(&self) -> impl Iterator<Item = &[C]> {
+        // chunks(0) panikuje -> dla szerokości 0 bierzemy 1 (wektor jest wtedy pusty -> nie będzie żadnego wiersza)
+        self.cells.chunks(self.width.max(1))
+    }
+
     /// zwraca indeks komórki w wektorze lub błąd jeśli współrzędne są poza siatką
     fn index(&self, x: usize, y: usize) -> Result<usize, Error> {
         if x >= self.width || y >= self.height {
@@ -281,5 +287,16 @@ mod tests {
     fn random_with_full_density_is_all_alive() {
         let grid: Grid<LifeCell> = Grid::random(3, 3, EdgeMode::Dead, &LifeCell::Alive, 1.0);
         assert!(!grid.to_string().contains('.'));
+    }
+
+    /// rows zwraca wiersze od góry, każdy o długości width
+    #[test]
+    fn rows_iterates_top_to_bottom() {
+        let mut grid: Grid<LifeCell> = Grid::new(3, 2, EdgeMode::Dead);
+        grid.set(1, 1, LifeCell::Alive).unwrap();
+        let rows: Vec<&[LifeCell]> = grid.rows().collect();
+        assert_eq!(rows.len(), 2);
+        assert_eq!(rows[0], &[LifeCell::Dead; 3]);
+        assert_eq!(rows[1], &[LifeCell::Dead, LifeCell::Alive, LifeCell::Dead]);
     }
 }

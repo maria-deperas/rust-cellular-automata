@@ -1,6 +1,7 @@
 use crate::cell::Cell;
 use crate::neighbourhood::Neighbourhood;
 use crate::rule::Rule;
+use crate::colour::TermColour;
 
 /// stan komórki Brian's Brain
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
@@ -26,6 +27,15 @@ impl Cell for BrainCell {
             '#' => Some(BrainCell::On),
             'o' => Some(BrainCell::Dying),
             _ => None, // nieznany symbol
+        }
+    }
+
+    /// włączona - niebieska, umierająca - czerwona, wyłączona - bez koloru
+    fn colour(&self) -> Option<TermColour> {
+        match self {
+            BrainCell::Off => None,
+            BrainCell::On => Some(TermColour::Blue),
+            BrainCell::Dying => Some(TermColour::Red),
         }
     }
 }

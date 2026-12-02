@@ -1,6 +1,7 @@
 use crate::cell::Cell;
 use crate::neighbourhood::Neighbourhood;
 use crate::rule::Rule;
+use crate::colour::TermColour;
 
 /// stan komórki gry w życie
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
@@ -23,6 +24,14 @@ impl Cell for LifeCell {
             '.' => Some(LifeCell::Dead),
             '#' => Some(LifeCell::Alive),
             _ => None, // nieznany symbol
+        }
+    }
+
+    /// żywa komórka jest zielona, martwa ma zwykły kolor
+    fn colour(&self) -> Option<TermColour> {
+        match self {
+            LifeCell::Dead => None,
+            LifeCell::Alive => Some(TermColour::Green),
         }
     }
 }

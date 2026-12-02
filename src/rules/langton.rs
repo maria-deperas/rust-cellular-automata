@@ -1,6 +1,7 @@
 use crate::cell::Cell;
 use crate::neighbourhood::Neighbourhood;
 use crate::rule::Rule;
+use crate::colour::TermColour;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Colour {
@@ -97,6 +98,15 @@ impl Cell for LangtonCell {
             'D' => Some(LangtonCell::Ant(Colour::Black, Direction::Down)),
             'L' => Some(LangtonCell::Ant(Colour::Black, Direction::Left)),
             _ => None, // nieznany symbol
+        }
+    }
+
+    /// mrówka -> czerwona, czarne pole -> szare, białe pole -> bez koloru
+    fn colour(&self) -> Option<TermColour> {
+        match self {
+            LangtonCell::Ant(..) => Some(TermColour::Red),
+            LangtonCell::Empty(Colour::Black) => Some(TermColour::Grey),
+            LangtonCell::Empty(Colour::White) => None,
         }
     }
 }

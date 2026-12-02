@@ -15,6 +15,7 @@ use std::path::Path;
 use std::process::ExitCode;
 use std::thread;
 use std::time::Duration;
+use pd1::colour::Coloured;
 
 /// odsetek żywych komórek w losowej siatce
 const DENSITY: f64 = 0.3;
@@ -98,7 +99,12 @@ fn run<C: Cell, R: Rule<C>>(mut sim: Simulation<C, R>, args: &Args) {
     for _ in 0..=args.steps {
         print!("\x1B[2J\x1B[H");
         println!("pokolenie {}", sim.generation());
-        print!("{}", sim.grid());
+        // kolory z biblioteki (Cell::colour), tu tylko wybór sposobu wypisania
+        if args.colour {
+            print!("{}", Coloured(sim.grid()));
+        } else {
+            print!("{}", sim.grid());
+        }
         thread::sleep(Duration::from_millis(args.delay));
         sim.step();
     }

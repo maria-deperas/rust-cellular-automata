@@ -28,6 +28,7 @@ Biblioteka (`src/lib.rs`):
 - `pattern.rs`: parsowanie wzorca z tekstu i wczytywanie z pliku
 - `error.rs`: enum `Error` (thiserror) ze wszystkimi błędami biblioteki
 - `rules/`: automaty: `life.rs`, `brain.rs`, `langton.rs`, `lifelike.rs` (reguły B/S)
+- `colour.rs`: kolory komórek w terminalu (ANSI)
 
 Aplikacja (`src/main.rs`):
 - `cli.rs`: argumenty wiersza poleceń (clap)
@@ -65,6 +66,28 @@ cargo run -- --rule B2/S -p patterns/seeds.txt
 
 - `highlife.txt`: replikator, który w HighLife tworzy swoje kopie,
 - `seeds.txt`: krzyż, który w Seeds rozlewa się po siatce (nic nie przeżywa).
+
+## Dodatek `colour`: kolorowe stany komórek
+
+Z opcją `--colour` każda komórka wypisywana jest swoim znakiem w kolorze stanu
+(sekwencje ANSI: `ESC[<kod>m` włącza kolor, `ESC[0m` go wyłącza).
+
+| automat | stan | kolor |
+|---|---|---|
+| Gra w życie / reguły B/S | żywa | zielony |
+| Brian's Brain | włączona | niebieski |
+| Brian's Brain | umierająca | czerwony |
+| Mrówka Langtona | mrówka | czerwony |
+| Mrówka Langtona | czarne pole | szary |
+
+Puste stany mają zwykły kolor terminala.
+
+Kolory pochodzą z biblioteki: trait `Cell` ma metodę `colour()` z domyślną
+implementacją zwracającą `None`, a każdy typ komórki nadpisuje ją u siebie.
+`src/colour.rs` zawiera `TermColour` i opakowanie `Coloured(&grid)`, którego
+`Display` wypisuje siatkę w kolorach. Aplikacja wybiera tylko, czy go użyć.
+
+    cargo run -- --rule brain --colour
 
 ## Ulubiony moduł
 

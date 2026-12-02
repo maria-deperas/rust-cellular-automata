@@ -6,3 +6,4 @@ pub mod pattern;
 pub mod rule;
 pub mod rules;
 pub mod simulation;
+pub mod colour;
