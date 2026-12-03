@@ -10,6 +10,7 @@ pub enum Colour {
 }
 
 impl Colour {
+    // zmiana koloru na przeciwny
     fn flip(&self) -> Colour {
         match self {
             Colour::Black => Colour::White,
@@ -48,7 +49,7 @@ impl Direction {
     /// przesunięcie (dx, dy) o jeden krok w tym kierunku
     fn offset(&self) -> (i32, i32) {
         match self {
-            Direction::Up => (0, -1),
+            Direction::Up => (0, -1), // y rośnie w dół
             Direction::Right => (1, 0),
             Direction::Down => (0, 1),
             Direction::Left => (-1, 0),
@@ -70,6 +71,7 @@ impl Default for LangtonCell {
 }
 
 impl Cell for LangtonCell {
+    // komórka -> znak
     fn to_char(&self) -> char {
         match self {
             LangtonCell::Empty(Colour::White) => '.',
@@ -85,6 +87,7 @@ impl Cell for LangtonCell {
         }
     }
 
+    // znak -> komórka
     fn from_char(c: char) -> Option<Self> {
         match c {
             '.' => Some(LangtonCell::Empty(Colour::White)),
@@ -101,6 +104,7 @@ impl Cell for LangtonCell {
         }
     }
 
+    // kolor w terminalu
     /// mrówka -> czerwona, czarne pole -> szare, białe pole -> bez koloru
     fn colour(&self) -> Option<TermColour> {
         match self {
@@ -130,6 +134,7 @@ impl Rule<LangtonCell> for LangtonsAnt {
 /// nowy kierunek mrówki stojącej na komórce, None jeśli nie ma mrówki
 fn moved_ant(cell: &LangtonCell) -> Option<Direction> {
     match cell {
+        // d we wzorcu wyciąga kierunek z wariantu
         LangtonCell::Ant(Colour::White, d) => Some(d.turn_right()),
         LangtonCell::Ant(Colour::Black, d) => Some(d.turn_left()),
         LangtonCell::Empty(_) => None,
@@ -146,10 +151,13 @@ fn new_colour(cell: &LangtonCell) -> Colour {
 
 /// kierunek mrówki, która wchodzi na komórkę z sąsiedniej, None jeśli żadna
 fn incoming_ant(neighbours: &[LangtonCell]) -> Option<Direction> {
-    let positions = Neighbourhood::VonNeumann.relative_positions();
-    for (n, (nx, ny)) in neighbours.iter().zip(positions) {
-        if let Some(d) = moved_ant(n) {
-            let (dx, dy) = d.offset();
+    let positions = Neighbourhood::VonNeumann.relative_positions(); // pozycje sąsiadów względem mnie
+    for i in 0..neighbours.len() {
+        let (nx, ny) = positions[i];
+        // sąsiad ma mrówkę -> w którą stronę pójdzie?
+        if let Some(d) = moved_ant(&neighbours[i]) {
+            let (dx, dy) = d.offset(); // o ile przesunie się mrówka
+            // (0, 0) -> mrówka trafi na tą komórkę
             if nx + dx == 0 && ny + dy == 0 {
                 return Some(d);
             }

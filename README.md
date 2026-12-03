@@ -120,3 +120,8 @@ Przykłady:
 
 ## Ulubiony moduł
 
+Mój ulubiony moduł to `src/rules/langton.rs`. Najciekawsze było odwrócenie perspektywy:
+komórka nie może przesunąć mrówki, więc sama sprawdza, czy mrówka któregoś sąsiada
+wejdzie na nią (`incoming_ant`). Podoba mi się też enum `LangtonCell`
+(`Empty(Colour)` / `Ant(Colour, Direction)`), w którym kierunek istnieje tylko wtedy,
+gdy mrówka jest na polu.
