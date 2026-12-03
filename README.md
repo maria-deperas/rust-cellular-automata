@@ -8,13 +8,13 @@ oraz dowolne reguły Life-like w notacji B/S.
 
 ```
 cargo run -- --rule life --width 40 -H 20 --edge wrap --steps 100 --delay 200
-cargo run -- --rule ant --pattern wzorzec.txt
+cargo run -- --rule life --pattern patterns/pulsar.txt -w 20 -H 20
 cargo test
 ```
 
 Opcje: `--rule` (`life`, `brain`, `ant` albo reguła B/S, np. `B36/S23`),
 `--pattern` (plik ze wzorcem), `--width`, `-H/--height`, `--edge` (`dead`, `wrap`),
-`--steps`, `--delay` (ms).
+`--steps`, `--delay` (ms), `--colour` (kolory), `--csv <plik>` (statystyki).
 
 ## Struktura projektu
 
@@ -29,6 +29,7 @@ Biblioteka (`src/lib.rs`):
 - `error.rs`: enum `Error` (thiserror) ze wszystkimi błędami biblioteki
 - `rules/`: automaty: `life.rs`, `brain.rs`, `langton.rs`, `lifelike.rs` (reguły B/S)
 - `colour.rs`: kolory komórek w terminalu (ANSI)
+- `analysis.rs`: wykrywanie cykli (układ stały / oscylator) i statystyki żywych komórek do CSV
 
 Aplikacja (`src/main.rs`):
 - `cli.rs`: argumenty wiersza poleceń (clap)
@@ -122,6 +123,4 @@ Przykłady:
 
 Mój ulubiony moduł to `src/rules/langton.rs`. Najciekawsze było odwrócenie perspektywy:
 komórka nie może przesunąć mrówki, więc sama sprawdza, czy mrówka któregoś sąsiada
-wejdzie na nią (`incoming_ant`). Podoba mi się też enum `LangtonCell`
-(`Empty(Colour)` / `Ant(Colour, Direction)`), w którym kierunek istnieje tylko wtedy,
-gdy mrówka jest na polu.
+wejdzie na nią (`incoming_ant`).
